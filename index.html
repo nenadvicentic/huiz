@@ -149,6 +149,9 @@ summary{padding:.75rem .85rem;font-weight:700;cursor:pointer;min-height:3rem}
 .missed span{color:var(--soft)}
 #done .actions{margin-top:auto}
 
+.sidelink{display:flex;flex-direction:column;padding:.7rem .85rem;background:var(--paper);border:1px solid var(--edge);border-radius:.5rem;text-decoration:none;color:inherit}
+.sidelink b{font-weight:700;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.sidelink span{color:var(--soft);font-size:.9375rem}
 .notice{padding:.8rem .9rem;border:1px solid var(--red);border-radius:.5rem;background:var(--bad-wash)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -161,6 +164,8 @@ summary{padding:.75rem .85rem;font-weight:700;cursor:pointer;min-height:3rem}
     <p>Hungarian words, Serbian meanings</p>
     <p class="quiet" id="dataline">Loading the word list…</p>
   </header>
+
+  <a class="sidelink" href="nastavci.html"><b>Rečnik nastavaka</b><span>Suffix refresher: every ending of the book, with search</span></a>
 
   <p class="notice" id="loaderror" hidden>The word list did not load. Check the connection, then reload the page.</p>
 

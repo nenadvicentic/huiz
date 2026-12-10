@@ -3,7 +3,7 @@
    Fonts and icons: cache first. */
 const CACHE = 'huiz-v1';
 const SHELL = [
-  './', 'index.html', 'app.js', 'manifest.webmanifest', 'words.json',
+  './', 'index.html', 'app.js', 'nastavci.html', 'manifest.webmanifest', 'words.json',
   'fonts/bitter-latin-wght-normal.woff2', 'fonts/bitter-latin-ext-wght-normal.woff2',
   'icons/icon-192.png', 'icons/icon-512.png',
 ];
