@@ -158,11 +158,9 @@ function fillSelects() {
 function renderHome() {
   const L = DATA.lessons;
   $('#lastdate').textContent = L.length ? ', ' + fmtDate(L[L.length - 1]) : '';
-  const practised = WORDS.filter(w => store.stats[w.id]).length;
   const fromClass = WORDS.filter(w => w.c).length;
   $('#dataline').textContent = plural(WORDS.length, 'word', 'words')
-    + (fromClass < WORDS.length ? ' (' + nf(fromClass) + ' from class)' : '')
-    + (practised ? ', ' + nf(practised) + ' practised so far' : ', none practised yet');
+    + (fromClass < WORDS.length ? ', ' + nf(fromClass) + ' of them from class' : '');
 
   let chosenCount = 0;
   for (const el of $$('[data-count]')) {
@@ -189,6 +187,16 @@ function renderHome() {
   $('#phrases').checked = !!S.phrases;
   $('#classonly').checked = !!S.classOnly;
   $('#modehint').textContent = MODE_HINT[S.mode];
+
+  const inSet = deckWords(S.deck);
+  const doneSet = inSet.filter(w => store.stats[w.id]);
+  const doneAll = WORDS.filter(w => store.stats[w.id]);
+  $('#progress-set').textContent = 'This set has ' + plural(inSet.length, 'word', 'words') + ': '
+    + nf(doneSet.length) + ' practised, ' + nf(doneSet.filter(isMiss).length) + ' to repeat.';
+  $('#progress-all').textContent = 'All words: ' + nf(doneAll.length) + ' of ' + nf(WORDS.length) + ' practised, '
+    + nf(doneAll.filter(isMiss).length) + ' to repeat.';
+  $('#reset-set').disabled = !doneSet.length;
+  $('#reset-all').disabled = !Object.keys(store.stats).length;
 
   const n = Math.min(S.size, chosenCount);
   const start = $('#start');
@@ -482,22 +490,31 @@ function wire() {
     if (history.state && history.state.huizRound) history.back(); else goHome();
   });
 
-  const clear = $('#clear');
-  let armed = false;
-  clear.addEventListener('click', () => {
-    if (!armed) {
-      armed = true;
-      clear.textContent = 'Tap again to clear everything';
-      setTimeout(() => { armed = false; clear.textContent = 'Clear my progress'; }, 4000);
-      return;
-    }
-    armed = false;
-    store.stats = {};
-    saveStore();
-    clear.textContent = 'Progress cleared';
-    setTimeout(() => { clear.textContent = 'Clear my progress'; }, 2500);
-    renderHome();
-  });
+  // Resetting asks for a second tap, so a slip of the thumb costs nothing.
+  function twoTap(button, label, armedLabel, action) {
+    let armed = false;
+    let timer = null;
+    button.addEventListener('click', () => {
+      if (!armed) {
+        armed = true;
+        button.textContent = armedLabel();
+        timer = setTimeout(() => { armed = false; button.textContent = label; }, 4000);
+        return;
+      }
+      clearTimeout(timer);
+      armed = false;
+      button.textContent = label;
+      action();
+      saveStore();
+      renderHome();
+    });
+  }
+  twoTap($('#reset-set'), 'Reset this set',
+    () => 'Tap again: forget ' + plural(deckWords(S.deck).filter(w => store.stats[w.id]).length, 'word', 'words'),
+    () => { for (const w of deckWords(S.deck)) delete store.stats[w.id]; });
+  twoTap($('#reset-all'), 'Reset everything',
+    () => 'Tap again: forget all ' + nf(Object.keys(store.stats).length),
+    () => { store.stats = {}; });
 
   document.addEventListener('keydown', e => {
     if (!round || e.target.closest('select, input')) return;
