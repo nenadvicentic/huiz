@@ -1,5 +1,7 @@
 /* Huiz – Hungarian words, Serbian meanings.
-   Data: words.json (exported from the glossary by hu-lessons/shared/tools/export_quiz.py).
+   Data: words.json (class glossary + the book's glossary, exported by hu-lessons/shared/tools/export_quiz.py).
+   A word has: hu, sr, pos, bk (chapter group of the book 1-8), optional end (endings), ex (example
+   sentences [hu, sr]), and for words from class: c = 1, d (lesson date), t (topic).
    Progress lives in this browser only (localStorage key "huiz.v1"). */
 (() => {
 'use strict';
@@ -8,9 +10,9 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 const STORE_KEY = 'huiz.v1';
-const DEFAULTS = { deck: 'last', chapter: '', topic: '', mode: 'recall', dir: 'hu-sr', size: 20, timer: 60, phrases: true };
+const DEFAULTS = { deck: 'last', chapter: '', topic: '', mode: 'recall', dir: 'hu-sr', size: 20, timer: 60, phrases: true, classOnly: false };
 const POS = { fn: 'noun', mn: 'adjective', ige: 'verb', hsz: 'adverb', kif: 'phrase', tn: 'place name',
-  nm: 'pronoun', szn: 'numeral', ksz: 'conjunction', nu: 'postposition', nvl: 'article' };
+  nm: 'pronoun', szn: 'numeral', ksz: 'conjunction', nu: 'postposition', nvl: 'article', 'egyéb': 'other word' };
 const MODE_HINT = {
   recall: 'The word alone. Think of the meaning, then show it and say whether you knew it.',
   choice: 'The word alone first. Tap to see four meanings and pick one.',
@@ -63,8 +65,8 @@ function meaningTokens(sr) {
     .replace(/\([^)]*\)/g, ' ')
     .replace(/(^|\s)\d+\.\s*/g, ' ')
     .split(/[;,\/]|\s[–-]\s/)
-    .map(t => t.replace(/[.!?„”"]/g, '').trim())
-    .filter(Boolean);
+    .map(t => t.replace(/[.!?„”"…]/g, '').trim())
+    .filter(t => t.length > 2);          // drops the gender endings of "nov/a/o" and the like
 }
 function overlap(a, b) {
   for (const t of a.tok) if (b.tok.has(t)) return true;
@@ -83,16 +85,17 @@ function show(id) {
 
 /* ---------- decks ---------- */
 function eligible(w) { return S.phrases || w.g !== 'kif'; }
+function inScope(w) { return !S.classOnly || !!w.c; }      // whole book, or only words from class
 function deckWords(deck) {
   const L = DATA.lessons;
   let list;
   switch (deck) {
     case 'last': { const d = L[L.length - 1]; list = WORDS.filter(w => w.d === d); break; }
     case 'recent': { const ds = new Set(L.slice(-5)); list = WORDS.filter(w => ds.has(w.d)); break; }
-    case 'chapter': list = WORDS.filter(w => String(w.ch) === String(S.chapter)); break;
+    case 'chapter': list = WORDS.filter(w => String(w.bk) === String(S.chapter) && inScope(w)); break;
     case 'topic': list = WORDS.filter(w => w.t === S.topic); break;
-    case 'misses': list = WORDS.filter(isMiss); break;
-    default: list = WORDS;
+    case 'misses': list = WORDS.filter(w => isMiss(w) && inScope(w)); break;
+    default: list = WORDS.filter(inScope);
   }
   return list.filter(eligible);
 }
@@ -108,14 +111,21 @@ function pickRound() {
 function fillSelects() {
   const ch = $('#chapter');
   ch.innerHTML = '';
-  const chapters = [...new Set(WORDS.map(w => w.ch))].filter(Boolean).sort((a, b) => a - b);
+  const chapters = [...new Set(WORDS.map(w => w.bk))].filter(Boolean).sort((a, b) => a - b);
+  const latest = WORDS.filter(w => w.d === DATA.lessons[DATA.lessons.length - 1]).map(w => w.bk);
   for (const c of chapters) {
+    const info = (DATA.bookChapters || {})[String(c)] || [String(c), ''];
     const o = document.createElement('option');
     o.value = String(c);
-    o.textContent = c + '. ' + (DATA.chapters[String(c)] || 'Chapter ' + c);
+    o.textContent = (info[0].includes('–') ? 'Chapters ' : 'Chapter ') + info[0] + (info[1] ? ': ' + info[1] : '');
     ch.append(o);
   }
-  if (!chapters.map(String).includes(String(S.chapter))) S.chapter = String(chapters[chapters.length - 1] || '');
+  if (!chapters.map(String).includes(String(S.chapter))) {      // start on the chapter of the last lesson
+    const count = new Map();
+    for (const b of latest) count.set(b, (count.get(b) || 0) + 1);
+    const top = [...count.entries()].sort((a, b) => b[1] - a[1])[0];
+    S.chapter = String(top ? top[0] : chapters[0] || '');
+  }
   ch.value = S.chapter;
 
   const tp = $('#topic');
@@ -136,7 +146,9 @@ function renderHome() {
   const L = DATA.lessons;
   $('#lastdate').textContent = L.length ? ', ' + fmtDate(L[L.length - 1]) : '';
   const practised = WORDS.filter(w => store.stats[w.id]).length;
+  const fromClass = WORDS.filter(w => w.c).length;
   $('#dataline').textContent = plural(WORDS.length, 'word', 'words')
+    + (fromClass < WORDS.length ? ' (' + nf(fromClass) + ' from class)' : '')
     + (practised ? ', ' + nf(practised) + ' practised so far' : ', none practised yet');
 
   let chosenCount = 0;
@@ -153,6 +165,7 @@ function renderHome() {
   $('#size').value = String(S.size);
   $('#timerlen').value = String(S.timer);
   $('#phrases').checked = !!S.phrases;
+  $('#classonly').checked = !!S.classOnly;
   $('#modehint').textContent = MODE_HINT[S.mode];
 
   const n = Math.min(S.size, chosenCount);
@@ -172,6 +185,7 @@ function readSetup() {
   S.size = parseInt($('#size').value, 10) || DEFAULTS.size;
   S.timer = parseInt($('#timerlen').value, 10) || 0;
   S.phrases = $('#phrases').checked;
+  S.classOnly = $('#classonly').checked;
   saveStore();
   renderHome();
 }
@@ -245,6 +259,14 @@ function fillAnswer(w) {
   const e = $('#endings');
   e.textContent = w.end ? (huFirst ? '' : posLabel(w) + ': ') + w.end : (huFirst ? '' : posLabel(w));
   e.lang = 'hu';
+  const x = $('#example');
+  x.innerHTML = '';
+  for (const [hu, sr] of (w.ex || []).slice(0, 2)) {
+    const a = document.createElement('span'); a.lang = 'hu'; a.textContent = hu;
+    const b = document.createElement('span'); b.lang = 'sr-Latn'; b.textContent = sr;
+    x.append(a, b);
+  }
+  x.hidden = !x.childElementCount;
   $('#answer').hidden = false;
 }
 
@@ -276,12 +298,13 @@ function answerRecall(right) {
 function distractors(w, dir) {
   const text = x => (dir === 'hu-sr' ? x.sr : x.hu);
   const ok = x => x !== w && text(x) !== text(w) && !overlap(x, w);
-  let cands = WORDS.filter(x => x.g === w.g && ok(x));
-  if (cands.length < 3) cands = cands.concat(WORDS.filter(x => x.g !== w.g && ok(x)));
+  const pool = WORDS.filter(inScope);
+  let cands = pool.filter(x => x.g === w.g && ok(x));
+  if (cands.length < 3) cands = cands.concat(pool.filter(x => x.g !== w.g && ok(x)));
   const len = text(w).length;
   const scored = cands.map(x => ({
     x,
-    s: (x.t === w.t ? 2 : 0) + (x.ch === w.ch ? 1 : 0) + (x.g === w.g ? 3 : 0)
+    s: (w.t && x.t === w.t ? 2 : 0) + (x.bk === w.bk ? 1 : 0) + (x.g === w.g ? 3 : 0)
       - Math.min(1.5, Math.abs(text(x).length - len) / 10) + Math.random() * 1.5,
   })).sort((a, b) => b.s - a.s);
   const out = [];

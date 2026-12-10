@@ -115,6 +115,10 @@ summary{padding:.75rem .85rem;font-weight:700;cursor:pointer;min-height:3rem}
 .meaning{font-size:1.5rem;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .meaning.long{font-size:1.2rem}
 .endings{margin-top:.5rem;color:var(--soft);font-size:1rem}
+.example{margin-top:1rem;display:flex;flex-direction:column;gap:.1rem;font-size:1.0625rem;line-height:1.35}
+.example span:nth-child(odd){font-weight:600}
+.example span:nth-child(even){color:var(--soft)}
+.example span:nth-child(even):not(:last-child){margin-bottom:.5rem}
 .verdict{margin-top:auto;padding-top:1rem;font-weight:700;min-height:2.5em}
 .verdict.good{color:var(--green)} .verdict.bad{color:var(--red)}
 .actions{display:flex;flex-direction:column;gap:.6rem}
@@ -156,13 +160,14 @@ summary{padding:.75rem .85rem;font-weight:700;cursor:pointer;min-height:3rem}
       <div class="decks">
         <label class="deck"><input type="radio" name="deck" value="last"><span>Last lesson<span id="lastdate"></span></span><span class="count" data-count="last"></span></label>
         <label class="deck"><input type="radio" name="deck" value="recent"><span>Last five lessons</span><span class="count" data-count="recent"></span></label>
-        <label class="deck"><input type="radio" name="deck" value="chapter"><span>One chapter</span><span class="count" data-count="chapter"></span>
+        <label class="deck"><input type="radio" name="deck" value="chapter"><span>One chapter of the book</span><span class="count" data-count="chapter"></span>
           <select id="chapter" aria-label="Chapter"></select></label>
         <label class="deck"><input type="radio" name="deck" value="topic"><span>One topic</span><span class="count" data-count="topic"></span>
           <select id="topic" aria-label="Topic"></select></label>
         <label class="deck"><input type="radio" name="deck" value="misses"><span>Words I missed</span><span class="count" data-count="misses"></span></label>
         <label class="deck"><input type="radio" name="deck" value="all"><span>Everything</span><span class="count" data-count="all"></span></label>
       </div>
+      <label class="check"><input type="checkbox" id="classonly">Only words we have had in class</label>
     </fieldset>
 
     <fieldset class="how">
@@ -208,6 +213,7 @@ summary{padding:.75rem .85rem;font-weight:700;cursor:pointer;min-height:3rem}
     <div class="answer" id="answer" hidden>
       <p class="meaning" id="meaning"></p>
       <p class="endings" id="endings"></p>
+      <p class="example" id="example" hidden></p>
     </div>
     <p class="verdict" id="verdict" role="status"></p>
   </article>

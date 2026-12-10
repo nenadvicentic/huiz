@@ -1,11 +1,13 @@
 # Huiz
 
-A small quiz for practising Hungarian words with their Serbian meanings. It runs in the browser, can be installed on a phone from Chrome ("Install app" / "Add to Home screen") and works offline after the first visit.
+A small quiz for practising Hungarian words with their Serbian meanings: the vocabulary of the MagyarOK A1+ book, chapter by chapter, plus the words from my own lessons. It runs in the browser, can be installed on a phone from Chrome ("Install app" / "Add to Home screen") and works offline after the first visit.
 
 ## Two ways to practise
 
 - **Recall** – the word alone, with a timer (1 minute by default). Show the meaning, then say whether you knew it.
 - **Four options** – the word alone first; tap to see four meanings and pick one.
+
+Practise the last lesson, a chapter of the book, a topic, the words you missed, or everything – the whole book or only the words that came up in class. After the answer the card shows the endings and, where the book has one, an example sentence.
 
 Both work Hungarian → Serbian or Serbian → Hungarian. A missed word comes back once at the end of the round and stays in "Words I missed" until it has been right twice in a row.
 
@@ -23,7 +25,7 @@ Progress is kept in the browser on the device (localStorage). Nothing is sent an
 
 ## Updating the words
 
-`words.json` is exported from the glossary in the `hu-lessons` repo:
+`words.json` merges two lists: my class glossary and the publisher's glossary of the book (MagyarOK 1, Szita Szilvia – Pelcz Katalin, Serbian translation Sandra Buljanović, free supplementary material from mnyi.eu), with a number of translations corrected. It is exported in the `hu-lessons` repo:
 
 ```
 cd hu-lessons/shared
