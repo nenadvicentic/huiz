@@ -10,7 +10,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 const STORE_KEY = 'huiz.v1';
-const DEFAULTS = { deck: 'last', chapter: '', topic: '', mode: 'recall', dir: 'hu-sr', size: 20, timer: 60, phrases: true, classOnly: false };
+const DEFAULTS = { deck: 'last', chapters: [], topic: '', mode: 'recall', dir: 'hu-sr', size: 20, timer: 60, phrases: true, classOnly: false };
 const POS = { fn: 'noun', mn: 'adjective', ige: 'verb', hsz: 'adverb', kif: 'phrase', tn: 'place name',
   nm: 'pronoun', szn: 'numeral', ksz: 'conjunction', nu: 'postposition', nvl: 'article', 'egyéb': 'other word' };
 const MODE_HINT = {
@@ -22,6 +22,9 @@ let DATA = null;
 let WORDS = [];
 let store = loadStore();
 let S = Object.assign({}, DEFAULTS, store.settings);
+if (!Array.isArray(S.chapters)) S.chapters = [];
+if (S.chapter && !S.chapters.length) S.chapters = [String(S.chapter)];             // older versions kept one chapter
+delete S.chapter;
 let round = null;
 let lastRoundWords = null;
 
@@ -92,7 +95,11 @@ function deckWords(deck) {
   switch (deck) {
     case 'last': { const d = L[L.length - 1]; list = WORDS.filter(w => w.d === d); break; }
     case 'recent': { const ds = new Set(L.slice(-5)); list = WORDS.filter(w => ds.has(w.d)); break; }
-    case 'chapter': list = WORDS.filter(w => String(w.bk) === String(S.chapter) && inScope(w)); break;
+    case 'chapter': {
+      const picked = new Set(S.chapters.map(String));
+      list = WORDS.filter(w => picked.has(String(w.bk)) && inScope(w));
+      break;
+    }
     case 'topic': list = WORDS.filter(w => w.t === S.topic); break;
     case 'misses': list = WORDS.filter(w => isMiss(w) && inScope(w)); break;
     default: list = WORDS.filter(inScope);
@@ -108,25 +115,31 @@ function pickRound() {
 }
 
 /* ---------- home ---------- */
+function chapterInfo(c) { return (DATA.bookChapters || {})[String(c)] || [String(c), '']; }
 function fillSelects() {
-  const ch = $('#chapter');
-  ch.innerHTML = '';
+  const box = $('#chapters');
+  box.innerHTML = '';
   const chapters = [...new Set(WORDS.map(w => w.bk))].filter(Boolean).sort((a, b) => a - b);
-  const latest = WORDS.filter(w => w.d === DATA.lessons[DATA.lessons.length - 1]).map(w => w.bk);
   for (const c of chapters) {
-    const info = (DATA.bookChapters || {})[String(c)] || [String(c), ''];
-    const o = document.createElement('option');
-    o.value = String(c);
-    o.textContent = (info[0].includes('–') ? 'Chapters ' : 'Chapter ') + info[0] + (info[1] ? ': ' + info[1] : '');
-    ch.append(o);
+    const info = chapterInfo(c);
+    const label = document.createElement('label');
+    label.className = 'chip';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.value = String(c);
+    input.setAttribute('aria-label', (info[0].includes('–') ? 'Chapters ' : 'Chapter ') + info[0] + (info[1] ? ': ' + info[1] : ''));
+    const text = document.createElement('span');
+    text.textContent = info[0];
+    label.append(input, text);
+    box.append(label);
   }
-  if (!chapters.map(String).includes(String(S.chapter))) {      // start on the chapter of the last lesson
+  S.chapters = S.chapters.map(String).filter(c => chapters.map(String).includes(c));
+  if (!S.chapters.length) {                                     // start on the chapter of the last lesson
     const count = new Map();
-    for (const b of latest) count.set(b, (count.get(b) || 0) + 1);
+    for (const w of WORDS) if (w.d === DATA.lessons[DATA.lessons.length - 1]) count.set(w.bk, (count.get(w.bk) || 0) + 1);
     const top = [...count.entries()].sort((a, b) => b[1] - a[1])[0];
-    S.chapter = String(top ? top[0] : chapters[0] || '');
+    S.chapters = [String(top ? top[0] : chapters[0] || '')].filter(Boolean);
   }
-  ch.value = S.chapter;
 
   const tp = $('#topic');
   tp.innerHTML = '';
@@ -160,6 +173,15 @@ function renderHome() {
     if (deck === S.deck) chosenCount = n;
   }
   for (const r of $$('input[name=deck]')) r.checked = r.value === S.deck;
+  for (const c of $$('#chapters input')) c.checked = S.chapters.includes(c.value);
+  const hint = $('#chapterhint');
+  hint.innerHTML = '';
+  for (const c of S.chapters.slice().sort((a, b) => a - b)) {
+    const info = chapterInfo(c);
+    const line = document.createElement('span');
+    line.textContent = info[0] + (info[1] ? ': ' + info[1] : '');
+    hint.append(line);
+  }
   for (const r of $$('input[name=mode]')) r.checked = r.value === S.mode;
   for (const r of $$('input[name=dir]')) r.checked = r.value === S.dir;
   $('#size').value = String(S.size);
@@ -172,15 +194,18 @@ function renderHome() {
   const start = $('#start');
   start.disabled = n === 0;
   start.textContent = n === 0
-    ? (S.deck === 'misses' ? 'No missed words to practise' : 'No words in this set')
+    ? (S.deck === 'misses' ? 'No missed words to practise' : S.deck === 'chapter' && !S.chapters.length ? 'Pick a chapter first' : 'No words in this set')
     : 'Start with ' + plural(n, 'word', 'words');
 }
-function readSetup() {
+function readSetup(e) {
   const pick = name => ($('input[name=' + name + ']:checked') || {}).value;
+  if (e && e.target && e.target.closest && e.target.closest('#chapters')) {      // ticking a chapter chooses that set
+    for (const r of $$('input[name=deck]')) r.checked = r.value === 'chapter';
+  }
   S.deck = pick('deck') || S.deck;
   S.mode = pick('mode') || S.mode;
   S.dir = pick('dir') || S.dir;
-  S.chapter = $('#chapter').value;
+  S.chapters = $$('#chapters input:checked').map(c => c.value);
   S.topic = $('#topic').value;
   S.size = parseInt($('#size').value, 10) || DEFAULTS.size;
   S.timer = parseInt($('#timerlen').value, 10) || 0;

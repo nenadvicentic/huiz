@@ -67,7 +67,14 @@ legend{padding:0;font-weight:700;font-size:1.0625rem;margin-bottom:.5rem}
 .deck .count{color:var(--soft);font-variant-numeric:tabular-nums;font-size:.9375rem}
 .deck select,.field select{width:100%;min-height:2.6rem;padding:.3rem .5rem;background:var(--desk);border:1px solid var(--edge);border-radius:.4rem}
 .deck select{grid-column:2 / 4}
-.deck:has(input:checked){background:var(--good-wash)}
+.deck:has(input[type=radio]:checked){background:var(--good-wash)}
+.deck-pick{display:contents;cursor:pointer}
+.chips{grid-column:2 / 4;display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.chip{position:relative;display:flex;align-items:center;justify-content:center;min-height:2.75rem;border:1px solid var(--edge);border-radius:.45rem;background:var(--paper);font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+.chip input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.chip:has(input:checked){background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.chip:has(input:focus-visible){outline:3px solid var(--mark);outline-offset:2px}
+.chiphint{grid-column:2 / 4;display:flex;flex-direction:column;color:var(--soft);font-size:.9375rem;line-height:1.35}
 .deck.empty{color:var(--soft)}
 
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:.5rem;overflow:hidden;background:var(--paper)}
@@ -160,8 +167,9 @@ summary{padding:.75rem .85rem;font-weight:700;cursor:pointer;min-height:3rem}
       <div class="decks">
         <label class="deck"><input type="radio" name="deck" value="last"><span>Last lesson<span id="lastdate"></span></span><span class="count" data-count="last"></span></label>
         <label class="deck"><input type="radio" name="deck" value="recent"><span>Last five lessons</span><span class="count" data-count="recent"></span></label>
-        <label class="deck"><input type="radio" name="deck" value="chapter"><span>One chapter of the book</span><span class="count" data-count="chapter"></span>
-          <select id="chapter" aria-label="Chapter"></select></label>
+        <div class="deck"><label class="deck-pick"><input type="radio" name="deck" value="chapter"><span>Chapters of the book</span></label><span class="count" data-count="chapter"></span>
+          <div class="chips" id="chapters" role="group" aria-label="Chapters of the book"></div>
+          <p class="chiphint" id="chapterhint"></p></div>
         <label class="deck"><input type="radio" name="deck" value="topic"><span>One topic</span><span class="count" data-count="topic"></span>
           <select id="topic" aria-label="Topic"></select></label>
         <label class="deck"><input type="radio" name="deck" value="misses"><span>Words I missed</span><span class="count" data-count="misses"></span></label>
