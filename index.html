@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huiz – Hungarian words</title>
+<meta name="description" content="Practise Hungarian words with their Serbian meanings: recall rounds and four-option rounds.">
+<meta name="theme-color" content="#E6ECF4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16201D" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/bitter-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Design: a squared school notebook (kockás füzet) by day, a blackboard at night.
+   One family, Bitter: the slab of a textbook. Text starts at the red margin line. */
+@font-face{font-family:"Bitter";font-style:normal;font-display:swap;font-weight:100 900;
+  src:url(fonts/bitter-latin-ext-wght-normal.woff2) format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Bitter";font-style:normal;font-display:swap;font-weight:100 900;
+  src:url(fonts/bitter-latin-wght-normal.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  --desk:#E6ECF4; --paper:#FCFDFF; --grid:#D9E2EF; --edge:#B7C5DA;
+  --ink:#17245C; --soft:#55618B; --red:#C9344A; --green:#18774D;
+  --mark:#FFD84D; --on-ink:#FFFFFF; --good-wash:#E3F4EA; --bad-wash:#FBE7EA;
+  --shadow:0 .7rem 1.4rem -1rem rgba(23,36,92,.5);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --desk:#16201D; --paper:#22332D; --grid:rgba(238,241,230,.07); --edge:#40564C;
+    --ink:#EEF1E6; --soft:#A9B7AA; --red:#F0898C; --green:#8AD7A6;
+    --mark:#F2D570; --on-ink:#16201D; --good-wash:#27463A; --bad-wash:#4A2F33;
+    --shadow:0 .7rem 1.4rem -1rem rgba(0,0,0,.8);
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);
+  font:400 1.0625rem/1.45 "Bitter",Georgia,"Times New Roman",serif;
+  -webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.screen{max-width:31rem;margin:0 auto;padding:1rem 1rem 1.5rem;min-height:100dvh;display:flex;flex-direction:column;gap:1rem}
+h1,h2,p{margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.quiet{color:var(--soft);font-size:.9375rem}
+
+/* The notebook page: squares, red margin, text starts at the margin */
+.page{position:relative;background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:1.25rem 1.25rem;background-position:-1px -1px;
+  border:1px solid var(--edge);border-radius:3px;box-shadow:var(--shadow);
+  padding:1.25rem 1.1rem 1.25rem 3.1rem;overflow:hidden}
+.page::before{content:"";position:absolute;top:0;bottom:0;left:2.2rem;width:2px;background:var(--red);opacity:.8}
+
+/* Home */
+.masthead h1{font-weight:850;font-size:2.75rem;line-height:1;letter-spacing:-.01em}
+.masthead p{margin-top:.35rem}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0;font-weight:700;font-size:1.0625rem;margin-bottom:.5rem}
+.decks{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--edge);border-radius:.5rem;overflow:hidden}
+.deck{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.25rem .7rem;padding:.7rem .85rem;min-height:3.1rem;cursor:pointer}
+.deck + .deck{border-top:1px solid var(--grid)}
+.deck input[type=radio]{width:1.25rem;height:1.25rem;margin:0;accent-color:var(--ink)}
+.deck .count{color:var(--soft);font-variant-numeric:tabular-nums;font-size:.9375rem}
+.deck select,.field select{width:100%;min-height:2.6rem;padding:.3rem .5rem;background:var(--desk);border:1px solid var(--edge);border-radius:.4rem}
+.deck select{grid-column:2 / 4}
+.deck:has(input:checked){background:var(--good-wash)}
+.deck.empty{color:var(--soft)}
+
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--edge);border-radius:.5rem;overflow:hidden;background:var(--paper)}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:3rem;padding:.4rem .5rem;cursor:pointer;font-weight:600}
+.seg label + label{border-left:1px solid var(--edge)}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg label:has(input:checked){background:var(--ink);color:var(--on-ink)}
+.seg label:has(input:focus-visible){outline:3px solid var(--mark);outline-offset:-3px}
+.how{display:flex;flex-direction:column;gap:.5rem}
+.hint{color:var(--soft);font-size:.9375rem;min-height:2.7em}
+
+details{background:var(--paper);border:1px solid var(--edge);border-radius:.5rem}
+summary{padding:.75rem .85rem;font-weight:700;cursor:pointer;min-height:3rem}
+.settings{display:flex;flex-direction:column;gap:.9rem;padding:0 .85rem .9rem}
+.field{display:flex;flex-direction:column;gap:.35rem}
+.field > span{font-size:.9375rem;color:var(--soft)}
+.check{display:flex;align-items:center;gap:.6rem;min-height:2.75rem;cursor:pointer}
+.check input{width:1.25rem;height:1.25rem;margin:0;accent-color:var(--ink)}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:3.4rem;padding:.6rem 1rem;
+  border:2px solid var(--ink);border-radius:.6rem;background:var(--paper);color:var(--ink);font-weight:700;font-size:1.125rem;cursor:pointer;text-align:center}
+.btn.primary{background:var(--ink);color:var(--on-ink)}
+.btn.no{border-color:var(--red);color:var(--red)}
+.btn.small{min-height:2.75rem;font-size:1rem;border-width:1px;font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.startbar{position:sticky;bottom:0;margin-top:auto;padding:.75rem 0 .25rem;background:linear-gradient(transparent,var(--desk) 35%)}
+#setup{display:flex;flex-direction:column;gap:1.1rem;flex:1}
+
+/* Quiz */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.link{background:none;border:0;padding:.6rem .2rem;min-height:2.75rem;color:var(--soft);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+#progress{font-variant-numeric:tabular-nums;color:var(--soft)}
+#quiz .page{flex:1;min-height:17rem;display:flex;flex-direction:column;padding-top:2.4rem;padding-bottom:1.5rem}
+.timer{position:absolute;top:0;left:0;right:0;height:.5rem;background:var(--grid)}
+.timer-bar{height:100%;background:var(--mark);transform-origin:left center}
+.hurry .timer-bar{background:var(--red)}
+.clock{position:absolute;top:.75rem;right:.9rem;font-variant-numeric:tabular-nums;font-size:.9375rem;color:var(--soft)}
+.hurry .clock{color:var(--red);font-weight:700}
+.pos{color:var(--soft);font-size:.9375rem;min-height:1.4em}
+.word{font-weight:750;font-size:clamp(2.2rem,11vw,3.6rem);line-height:1.08;letter-spacing:-.01em;margin-top:.5rem;overflow-wrap:anywhere;hyphens:auto}
+.word.long{font-size:clamp(1.7rem,7.5vw,2.4rem)}
+.word.longer{font-size:clamp(1.3rem,5.6vw,1.75rem);font-weight:650;line-height:1.2}
+.answer{margin-top:1.25rem;padding-top:1.2rem;border-top:2px solid var(--ink)}
+.meaning{font-size:1.5rem;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.meaning.long{font-size:1.2rem}
+.endings{margin-top:.5rem;color:var(--soft);font-size:1rem}
+.verdict{margin-top:auto;padding-top:1rem;font-weight:700;min-height:2.5em}
+.verdict.good{color:var(--green)} .verdict.bad{color:var(--red)}
+.actions{display:flex;flex-direction:column;gap:.6rem}
+.actions.pair{display:grid;grid-template-columns:1fr 1fr}
+.opt{justify-content:flex-start;text-align:left;font-weight:600;font-size:1.0625rem;border-width:1px;border-color:var(--edge);min-height:3.3rem;line-height:1.25}
+.opt .tick{margin-left:auto;font-weight:800;padding-left:.5rem}
+.opt.right{border:2px solid var(--green);background:var(--good-wash);opacity:1}
+.opt.wrong{border:2px solid var(--red);background:var(--bad-wash);opacity:1}
+.opt:disabled:not(.right):not(.wrong){opacity:.5}
+
+/* Round done */
+#done .page h2{font-weight:800;font-size:2.4rem;line-height:1.05}
+#done .page p{margin-top:.4rem}
+.missed{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--edge);border-radius:.5rem}
+.missed li{padding:.6rem .85rem;display:flex;flex-direction:column}
+.missed li + li{border-top:1px solid var(--grid)}
+.missed b{font-weight:700}
+.missed span{color:var(--soft)}
+#done .actions{margin-top:auto}
+
+.notice{padding:.8rem .9rem;border:1px solid var(--red);border-radius:.5rem;background:var(--bad-wash)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<main id="home" class="screen">
+  <header class="page masthead">
+    <h1>Huiz</h1>
+    <p>Hungarian words, Serbian meanings</p>
+    <p class="quiet" id="dataline">Loading the word list…</p>
+  </header>
+
+  <p class="notice" id="loaderror" hidden>The word list did not load. Check the connection, then reload the page.</p>
+
+  <form id="setup" hidden>
+    <fieldset>
+      <legend>What to practise</legend>
+      <div class="decks">
+        <label class="deck"><input type="radio" name="deck" value="last"><span>Last lesson<span id="lastdate"></span></span><span class="count" data-count="last"></span></label>
+        <label class="deck"><input type="radio" name="deck" value="recent"><span>Last five lessons</span><span class="count" data-count="recent"></span></label>
+        <label class="deck"><input type="radio" name="deck" value="chapter"><span>One chapter</span><span class="count" data-count="chapter"></span>
+          <select id="chapter" aria-label="Chapter"></select></label>
+        <label class="deck"><input type="radio" name="deck" value="topic"><span>One topic</span><span class="count" data-count="topic"></span>
+          <select id="topic" aria-label="Topic"></select></label>
+        <label class="deck"><input type="radio" name="deck" value="misses"><span>Words I missed</span><span class="count" data-count="misses"></span></label>
+        <label class="deck"><input type="radio" name="deck" value="all"><span>Everything</span><span class="count" data-count="all"></span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="how">
+      <legend>How</legend>
+      <div class="seg">
+        <label><input type="radio" name="mode" value="recall">Recall</label>
+        <label><input type="radio" name="mode" value="choice">Four options</label>
+      </div>
+      <p class="hint" id="modehint"></p>
+      <div class="seg">
+        <label><input type="radio" name="dir" value="hu-sr">Hungarian first</label>
+        <label><input type="radio" name="dir" value="sr-hu">Serbian first</label>
+      </div>
+    </fieldset>
+
+    <details>
+      <summary>Round settings</summary>
+      <div class="settings">
+        <label class="field"><span>Words in a round</span>
+          <select id="size"><option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="50">50</option></select></label>
+        <label class="field"><span>Thinking time in Recall</span>
+          <select id="timerlen"><option value="30">30 seconds</option><option value="60">1 minute</option><option value="90">1 minute 30</option><option value="0">No timer</option></select></label>
+        <label class="check"><input type="checkbox" id="phrases">Include phrases, not only single words</label>
+        <button type="button" class="btn small" id="install" hidden>Install on this phone</button>
+        <button type="button" class="btn small no" id="clear">Clear my progress</button>
+      </div>
+    </details>
+
+    <div class="startbar"><button type="submit" class="btn primary" id="start">Start</button></div>
+  </form>
+</main>
+
+<main id="quiz" class="screen" hidden>
+  <div class="topbar">
+    <button type="button" class="link" id="quit">End round</button>
+    <span id="progress"></span>
+  </div>
+  <article class="page" id="page">
+    <div class="timer" id="timer" hidden><div class="timer-bar" id="timerbar"></div></div>
+    <p class="clock" id="clock" hidden></p>
+    <p class="pos" id="pos"></p>
+    <h2 class="word" id="word"></h2>
+    <div class="answer" id="answer" hidden>
+      <p class="meaning" id="meaning"></p>
+      <p class="endings" id="endings"></p>
+    </div>
+    <p class="verdict" id="verdict" role="status"></p>
+  </article>
+  <div class="actions" id="actions"></div>
+</main>
+
+<main id="done" class="screen" hidden>
+  <header class="page">
+    <h2 id="score"></h2>
+    <p id="scoreline"></p>
+  </header>
+  <p id="missedlabel" hidden><b>Look at these once more</b></p>
+  <ul class="missed" id="missed" hidden></ul>
+  <div class="actions">
+    <button type="button" class="btn primary" id="again-missed" hidden>Practise the missed words</button>
+    <button type="button" class="btn" id="again">Another round</button>
+    <button type="button" class="btn" id="tohome">Back to the start</button>
+  </div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
